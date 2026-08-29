@@ -1,1 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Market AI Agent</title>
 
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #0b0f14;
+      color: #ffffff;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 20px 30px;
+      border-bottom: 1px solid #242a33;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .live {
+      color: #00d084;
+      font-size: 14px;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: auto;
+      padding: 25px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+
+    select,
+    input,
+    button {
+      background: #151b23;
+      color: white;
+      border: 1px solid #303844;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    input {
+      flex: 1;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: #11161d;
+      border: 1px solid #242b35;
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .asset-name {
+      font-size: 18px;
+      color: #aab3c0;
+    }
+
+    .price {
+      font-size: 38px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    .direction {
+      font-size: 34px;
+      font-weight: bold;
+      margin: 15px 0;
+    }
+
+    .up {
+      color: #00d084;
+    }
+
+    .down {
+      color: #ff4d4d;
+    }
+
+    .wait {
+      color: #ffc857;
+    }
+
+    .confidence {
+      color: #aab3c0;
+      margin-bottom: 20px;
+    }
+
+    .move-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .move {
+      background: #171d25;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .move-title {
+      color: #8d98a6;
+      font-size: 13px;
+    }
+
+    .move-value {
+      font-size: 22px;
+      font-weight: bold;
+      margin-top: 6px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #252c35;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .label {
+      color: #8d98a6;
+    }
+
+    .chart {
+      height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #697381;
+      border: 1px dashed #303844;
+      border-radius: 10px;
+    }
+
+    .status {
+      text-align: center;
+      padding: 14px;
+      border-radius: 10px;
+      background: #14231d;
+      color: #00d084;
+      font-weight: bold;
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        padding: 18px;
+      }
+
+      main {
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">MARKET AI</div>
+  <div class="live">● LIVE ENGINE</div>
+</header>
+
+<main>
+
+  <div class="search-box">
+    <select id="market">
+      <option>NIFTY 50</option>
+      <option>BANKNIFTY</option>
+      <option>FINNIFTY</option>
+      <option>RELIANCE</option>
+      <option>HDFCBANK</option>
+      <option>TCS</option>
+      <option>GOLD</option>
+      <option>SILVER</option>
+      <option>CRUDE OIL</option>
+    </select>
+
+    <input
+      id="symbol"
+      placeholder="Search stock / index / commodity"
+    >
+
+    <button onclick="analyze()">ANALYZE</button>
+  </div>
+
+  <div class="grid">
+
+    <div>
+
+      <div class="card">
+        <div class="asset-name" id="assetName">NIFTY 50</div>
+
+        <div class="price" id="price">--</div>
+
+        <div class="direction wait" id="direction">
+          WAIT
+        </div>
+
+        <div class="confidence" id="confidence">
+          Waiting for market data...
+        </div>
+
+        <div class="move-grid">
+
+          <div class="move">
+            <div class="move-title">UPSIDE</div>
+            <div class="move-value up" id="upside">--</div>
+          </div>
+
+          <div class="move">
+            <div class="move-title">DOWNSIDE</div>
+            <div class="move-value down" id="downside">--</div>
+          </div>
+
+        </div>
+
+        <div class="info-row">
+          <span class="label">Target</span>
+          <span id="target">--</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Stop Loss</span>
+          <span id="stopLoss">--</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Option Bias</span>
+          <span id="optionBias">--</span>
+        </div>
+
+      </div>
+
+      <div class="card">
+
+        <h3>CHART</h3>
+
+        <br>
+
+        <div class="chart">
+          LIVE CHART WILL COME HERE
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div>
+
+      <div class="card">
+
+        <h3>AI ANALYSIS</h3>
+
+        <br>
+
+        <div class="info-row">
+          <span class="label">Trend</span>
+          <span id="trend">--</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Momentum</span>
+          <span id="momentum">--</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Market Structure</span>
+          <span id="structure">--</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Volatility</span>
+          <span id="volatility">--</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Support</span>
+          <span id="support">--</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Resistance</span>
+          <span id="resistance">--</span>
+        </div>
+
+      </div>
+
+
+      <div class="card">
+
+        <h3>OPTION ANALYSIS</h3>
+
+        <br>
+
+        <div class="info-row">
+          <span class="label">CE/PE</span>
+          <span id="cepe">--</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">ATM Strike</span>
+          <span id="atm">--</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Expiry</span>
+          <span id="expiry">--</span>
+        </div>
+
+      </div>
+
+      <div class="status" id="status">
+        WAITING FOR LIVE DATA
+      </div>
+
+    </div>
+
+  </div>
+
+</main>
+
+
+<script>
+
+function analyze() {
+
+  const market =
+    document.getElementById("market").value;
+
+  document.getElementById("assetName").innerText = market;
+
+  /*
+    TEMPORARY DEMO DATA
+
+    Yahan abhi real market data nahi hai.
+
+    Next step mein isi jagah:
+    LIVE MARKET DATA
+    +
+    TECHNICAL ANALYSIS
+    +
+    OPTION CHAIN
+    +
+    AI ENGINE
+
+    connect karenge.
+  */
+
+  document.getElementById("price").innerText = "--";
+
+  document.getElementById("direction").innerText = "WAIT";
+
+  document.getElementById("confidence").innerText =
+    "Live market connection pending";
+
+  document.getElementById("upside").innerText = "--";
+  document.getElementById("downside").innerText = "--";
+  document.getElementById("target").innerText = "--";
+  document.getElementById("stopLoss").innerText = "--";
+  document.getElementById("optionBias").innerText = "--";
+
+  document.getElementById("trend").innerText = "--";
+  document.getElementById("momentum").innerText = "--";
+  document.getElementById("structure").innerText = "--";
+  document.getElementById("volatility").innerText = "--";
+  document.getElementById("support").innerText = "--";
+  document.getElementById("resistance").innerText = "--";
+
+  document.getElementById("cepe").innerText = "--";
+  document.getElementById("atm").innerText = "--";
+  document.getElementById("expiry").innerText = "--";
+
+  document.getElementById("status").innerText =
+    "LIVE DATA CONNECTION PENDING";
+}
+
+</script>
+
+</body>
+</html>
